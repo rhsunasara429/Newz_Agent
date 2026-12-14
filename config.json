@@ -1,18 +1,48 @@
 {
   "profile": {
     "career": "B.Tech CSE (AI/ML), 1st year",
-    "interests": ["AI tools", "AI/ML", "startups", "business tips", "personal development"],
-    "language_region": "English - India + Global",
+    "interests": ["AI tools invented/released in India", "self development", "AI/ML", "startups", "business tips"],
+    "language_region": "English - India only",
     "timezone": "Asia/Kolkata",
     "send_time_ist": "08:00"
   },
   "settings": {
     "top_n": 10,
     "max_per_source": 2,
-    "max_age_hours": 72,
-    "min_score": 3
+    "max_age_hours": 120,
+    "min_score": 3,
+    "require_india": true,
+    "self_dev_max_age_days": 30,
+    "category_quotas": {"AI Tools Released": 4, "Self Development": 2}
   },
+  "india_terms": [
+    "india", "indian", "bharat", "rupee", "rupees", "crore", "lakh",
+    "mumbai", "delhi", "bengaluru", "bangalore", "hyderabad", "chennai",
+    "pune", "kolkata", "ahmedabad", "gujarat", "kerala", "tamil nadu",
+    "karnataka", "maharashtra", "jaipur", "lucknow", "indore", "kochi",
+    "iit", "iim", "niti aayog", "upi", "aadhaar", "sensex", "nifty",
+    "made in india"
+  ],
+  "indian_publishers": [
+    "yourstory", "inc42", "indian express", "indianexpress", "economic times", "economictimes",
+    "gadgets 360", "gadgets360", "ndtv", "moneycontrol", "livemint",
+    "business standard", "the hindu", "hindu businessline",
+    "times of india", "india today", "entrepreneur india",
+    "bestmediainfo", "storyboard18", "exchange4media"
+  ],
   "categories": {
+    "AI Tools Released": {
+      "weight": 5,
+      "keywords": [
+        "ai tools", "ai tool", "ai launch", "ai app", "ai launched",
+        "launches ai", "rolls out ai", "ai rolls out", "unveiled ai",
+        "introduced ai", "ai developed by", "new ai tool",
+        "indian ai", "made in india", "chatgpt", "openai", "google gemini",
+        "gemini", "claude", "anthropic", "llm", "large language model",
+        "generative ai", "gen ai", "ai agent", "ai agents", "copilot",
+        "deepseek", "ai model"
+      ]
+    },
     "AI/ML Career": {
       "weight": 4,
       "keywords": [
@@ -22,13 +52,18 @@
         "jobs for students", "skills for students"
       ]
     },
-    "AI Tools": {
+    "Self Development": {
       "weight": 4,
       "keywords": [
-        "ai tools", "ai tool", "ai launch", "chatgpt", "openai",
-        "google gemini", "gemini", "claude", "anthropic", "llm",
-        "large language model", "generative ai", "gen ai", "ai agent",
-        "ai agents", "copilot", "deepseek", "ai model", "ai startup"
+        "self development", "self-development", "personal development",
+        "personal growth", "self improvement", "self-improvement",
+        "improve productivity", "boost productivity", "personal productivity",
+        "increase productivity", "communication skills", "self confidence",
+        "self-confidence", "build confidence", "self discipline",
+        "self-discipline", "time management", "mindfulness",
+        "study habits", "daily habits", "good habits", "healthy habits",
+        "reading habits", "learning skills", "study tips", "interview skills",
+        "resume tips", "career growth", "growth mindset", "upskilling"
       ]
     },
     "Startups & Business": {
@@ -38,14 +73,6 @@
         "funded", "raised", "venture capital", "business tips", "marketing",
         "growth strategy", "indian startups", "business strategy"
       ]
-    },
-    "Personal Development": {
-      "weight": 2,
-      "keywords": [
-        "productivity", "personal development", "self improvement",
-        "self-improvement", "career growth", "mindset", "learning skills",
-        "habits", "study tips", "upskilling"
-      ]
     }
   },
   "avoid_keywords": [
@@ -53,19 +80,17 @@
     "box office", "weather forecast", "horoscope", "astrology", "crime"
   ],
   "feeds": [
-    {"name": "TechCrunch AI", "url": "https://techcrunch.com/category/artificial-intelligence/feed/", "bonus": 2},
-    {"name": "TechCrunch Startups", "url": "https://techcrunch.com/category/startups/feed/", "bonus": 2},
-    {"name": "The Verge AI", "url": "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml", "bonus": 1},
-    {"name": "YourStory", "url": "https://yourstory.com/feed", "bonus": 2},
-    {"name": "Inc42", "url": "https://inc42.com/feed/", "bonus": 2},
-    {"name": "BBC Technology", "url": "https://feeds.bbci.co.uk/news/technology/rss.xml", "bonus": 1},
-    {"name": "MIT Tech Review", "url": "https://www.technologyreview.com/topic/computing/feed/", "bonus": 1},
-    {"name": "Google News - AI India", "url": "https://news.google.com/rss/search?q=artificial+intelligence+India&hl=en-IN&gl=IN&ceid=IN:en", "bonus": 0},
-    {"name": "Google News - AI Tools", "url": "https://news.google.com/rss/search?q=AI+tools&hl=en-IN&gl=IN&ceid=IN:en", "bonus": 0},
-    {"name": "Google News - AI Careers", "url": "https://news.google.com/rss/search?q=AI+machine+learning+internships+jobs+India&hl=en-IN&gl=IN&ceid=IN:en", "bonus": 0},
-    {"name": "Google News - Startups India", "url": "https://news.google.com/rss/search?q=startups+India+funding&hl=en-IN&gl=IN&ceid=IN:en", "bonus": 0},
-    {"name": "Google News - Business Tips", "url": "https://news.google.com/rss/search?q=business+tips+entrepreneurship&hl=en-IN&gl=IN&ceid=IN:en", "bonus": 0},
-    {"name": "Google News - Personal Development", "url": "https://news.google.com/rss/search?q=personal+development+productivity&hl=en-IN&gl=IN&ceid=IN:en", "bonus": 0},
-    {"name": "Google News - Generative AI", "url": "https://news.google.com/rss/search?q=generative+AI+LLM+AI+agents&hl=en-IN&gl=IN&ceid=IN:en", "bonus": 0}
+    {"name": "YourStory", "url": "https://yourstory.com/feed", "bonus": 3},
+    {"name": "Inc42", "url": "https://inc42.com/feed/", "bonus": 3},
+    {"name": "Indian Express", "url": "https://indianexpress.com/feed/", "bonus": 2},
+    {"name": "Google News - AI India", "url": "https://news.google.com/rss/search?q=artificial+intelligence+India&hl=en-IN&gl=IN&ceid=IN:en", "bonus": 1},
+    {"name": "Google News - AI Tools India", "url": "https://news.google.com/rss/search?q=AI+tools+India&hl=en-IN&gl=IN&ceid=IN:en", "bonus": 1},
+    {"name": "Google News - Indian AI Startups", "url": "https://news.google.com/rss/search?q=Indian+AI+startups+funding+launch&hl=en-IN&gl=IN&ceid=IN:en", "bonus": 1},
+    {"name": "Google News - AI Careers India", "url": "https://news.google.com/rss/search?q=AI+machine+learning+internships+jobs+India&hl=en-IN&gl=IN&ceid=IN:en", "bonus": 1},
+    {"name": "Google News - Startups India", "url": "https://news.google.com/rss/search?q=startups+India+funding&hl=en-IN&gl=IN&ceid=IN:en", "bonus": 1},
+    {"name": "Google News - Self Development", "url": "https://news.google.com/rss/search?q=self+improvement+productivity+habits&hl=en-IN&gl=IN&ceid=IN:en", "bonus": 1},
+    {"name": "Google News - Skills & Confidence", "url": "https://news.google.com/rss/search?q=communication+skills+confidence+career+growth+students&hl=en-IN&gl=IN&ceid=IN:en", "bonus": 1},
+    {"name": "Google News - Business Tips India", "url": "https://news.google.com/rss/search?q=business+tips+entrepreneurship+India&hl=en-IN&gl=IN&ceid=IN:en", "bonus": 1},
+    {"name": "Google News - Habits Students", "url": "https://news.google.com/rss/search?q=habits+productivity+students+learning&hl=en-IN&gl=IN&ceid=IN:en", "bonus": 1}
   ]
 }

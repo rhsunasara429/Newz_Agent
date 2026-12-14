@@ -4,8 +4,8 @@ Sends your Top 10 headlines (headline + 1-line summary + link) at
 **8:00 AM IST, every day**, ranked for you:
 
 - **Career:** B.Tech CSE (AI/ML), 1st year
-- **Interests:** AI tools, startups, business tips, personal development
-- **Region/language:** English — India + Global
+- **Interests:** AI tools invented/released in India (top focus), self development, startups, business tips
+- **Region/language:** English — **India only** for news (global stories filtered out in code); the 2 reserved self-development slots may be global evergreen articles (last 30 days), since Indian publishers rarely run such stories
 
 It runs on **GitHub Actions** (cron `30 2 * * *` UTC = 8:00 AM IST),
 so it keeps working **even when your PC is off**.

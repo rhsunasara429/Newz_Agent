@@ -93,6 +93,17 @@ def entry_datetime(entry) -> datetime | None:
         return None
 
 
+def contains_kw(text_l: str, kw: str) -> bool:
+    """Single-word keywords need word boundaries, else "llm" matches
+    "Skillmatics", "gemini" matches "Geminid" (meteor shower!), and
+    "upi" matches "occupies". Multi-word phrases stay substring
+    matches so plurals like "ai models" still hit "ai model"."""
+    if " " not in kw:
+        trailing = "" if kw.endswith(".") else r"\b"
+        return re.search(r"\b" + re.escape(kw) + trailing, text_l) is not None
+    return kw in text_l
+
+
 def score_item(title: str, summary: str, config: dict):
     title_l, summary_l = title.lower(), summary.lower()
     total, best_cat, best_cat_score = 0, "General", -1
@@ -100,10 +111,10 @@ def score_item(title: str, summary: str, config: dict):
     for cat, block in config["categories"].items():
         cat_score = 0
         for kw in block["keywords"]:
-            if kw in title_l:
+            if contains_kw(title_l, kw):
                 cat_score += block["weight"] * 3
                 matched.add(kw)
-            if kw in summary_l:
+            if contains_kw(summary_l, kw):
                 cat_score += block["weight"]
                 matched.add(kw)
         total += cat_score
@@ -114,9 +125,27 @@ def score_item(title: str, summary: str, config: dict):
     if len(matched) >= 2:
         total += min(12, 3 * (len(matched) - 1))
     for kw in config.get("avoid_keywords", []):
-        if kw in title_l:
+        if contains_kw(title_l, kw):
             total -= 8
     return total, best_cat
+
+
+def is_indian_signal(title: str, summary: str, source_name: str,
+                     source_href: str, config: dict) -> bool:
+    """True if the story looks Indian: India-related term (incl.
+    city names / crore / lakh), a known Indian publisher, or a .in domain."""
+    text = f"{title} {summary}".lower()
+    if any(contains_kw(text, term) for term in config.get("india_terms", [])):
+        return True
+    src = (source_name or "").lower()
+    if any(pub in src for pub in config.get("indian_publishers", [])):
+        return True
+    for value in (source_name, source_href):
+        candidate = value or ""
+        host = urlparse(candidate).netloc.lower() if "://" in candidate else candidate.lower()
+        if host.endswith(".in"):
+            return True
+    return False
 
 
 def fetch_candidates(config: dict):
@@ -124,6 +153,7 @@ def fetch_candidates(config: dict):
     max_age = timedelta(hours=settings["max_age_hours"])
     now_utc = datetime.now(timezone.utc)
     candidates = []
+    dropped_non_india = 0
 
     for feed in config["feeds"]:
         try:
@@ -151,11 +181,13 @@ def fetch_candidates(config: dict):
             # max-2-per-source rule) and drop the " - Source" suffix.
             is_google = "Google News" in feed["name"]
             source_name = feed["name"]
+            source_href = ""
             if is_google:
                 src = entry.get("source")
                 src_title = ""
                 if isinstance(src, dict):
                     src_title = clean_text(str(src.get("title", "")))
+                    source_href = str(src.get("href", "") or "")
                 elif src is not None:
                     src_title = clean_text(str(getattr(src, "title", "") or src))
                 if src_title:
@@ -167,8 +199,6 @@ def fetch_candidates(config: dict):
                     title = title.rsplit(" - ", 1)[0].strip()
 
             when = entry_datetime(entry)
-            if when and now_utc - when > max_age:
-                continue
 
             summary_raw = clean_text(entry.get("summary", ""))
             if is_google:
@@ -182,10 +212,32 @@ def fetch_candidates(config: dict):
                     summary_raw = ""
             summary = truncate(summary_raw, 180)
             score, category = score_item(title, summary, config)
+            # India-only for news, EXCEPT self-development: Indian
+            # publishers rarely run such stories, so those reserved
+            # slots (age-gated below) may be global evergreen articles.
+            if settings.get("require_india") and category != "Self Development":
+                effective_source = source_name if is_google else (
+                    urlparse(link).netloc.replace("www.", "") or feed["name"]
+                )
+                if not is_indian_signal(title, summary, effective_source,
+                                        source_href, config):
+                    dropped_non_india += 1
+                    continue
             if not summary:
                 # Google News rows have no excerpt; prefer sources
                 # that give us a real 1-line summary when scores tie.
                 score -= 2
+            if when:
+                # Self-development is evergreen advice, and Indian
+                # publishers rarely publish it as daily news, so those
+                # picks may be up to 30 days old. Everything else must
+                # be within max_age_hours.
+                limit = max_age
+                if category == "Self Development":
+                    limit = timedelta(
+                        days=settings.get("self_dev_max_age_days", 30))
+                if now_utc - when > limit:
+                    continue
             score += feed.get("bonus", 0)
             if when:
                 age_h = (now_utc - when).total_seconds() / 3600
@@ -205,30 +257,53 @@ def fetch_candidates(config: dict):
             })
             kept += 1
         log.info("Feed %-38s kept %d candidates", feed["name"], kept)
+    if dropped_non_india:
+        log.info("Dropped %d non-Indian candidates", dropped_non_india)
     return candidates
 
 
 def rank_top10(candidates, settings):
     ranked = sorted(candidates, key=lambda c: c["score"], reverse=True)
+    chosen, chosen_ids, per_source = [], set(), {}
 
-    def pick(min_score):
-        chosen, per_source = [], {}
+    def try_add(item):
+        if id(item) in chosen_ids:
+            return False
+        if per_source.get(item["source"], 0) >= settings["max_per_source"]:
+            return False
+        if any(similar(item["_tokens"], c["_tokens"]) for c in chosen):
+            return False
+        chosen.append(item)
+        chosen_ids.add(id(item))
+        per_source[item["source"]] = per_source.get(item["source"], 0) + 1
+        return True
+
+    def quota_pass(min_score):
+        # Guarantee representation for priority categories (e.g. at
+        # least 4 AI-tools releases and 2 self-development items)
+        # when such stories exist above the score threshold.
+        for cat, quota in settings.get("category_quotas", {}).items():
+            have = sum(1 for c in chosen if c["category"] == cat)
+            for item in ranked:
+                if have >= quota or len(chosen) >= settings["top_n"]:
+                    break
+                if item["category"] != cat or item["score"] < min_score:
+                    continue
+                if try_add(item):
+                    have += 1
+
+    def fill_pass(min_score):
         for item in ranked:
-            if item["score"] < min_score:
-                continue
-            if per_source.get(item["source"], 0) >= settings["max_per_source"]:
-                continue
-            if any(similar(item["_tokens"], c["_tokens"]) for c in chosen):
-                continue
-            chosen.append(item)
-            per_source[item["source"]] = per_source.get(item["source"], 0) + 1
             if len(chosen) >= settings["top_n"]:
                 break
-        return chosen
+            if item["score"] < min_score:
+                continue
+            try_add(item)
 
-    chosen = pick(settings["min_score"])
-    if len(chosen) < settings["top_n"]:  # relax threshold to always fill 10
-        chosen = pick(0)
+    quota_pass(settings["min_score"])
+    fill_pass(settings["min_score"])
+    quota_pass(0)   # relax threshold to always fill the Top 10
+    fill_pass(0)
     return chosen
 
 
@@ -285,7 +360,7 @@ def format_telegram(items, now_ist: datetime) -> str:
     lines = [
         f"📰 <b>Top 10 News for You</b>",
         f"<b>{header_date} · 8:00 AM IST</b>",
-        f"<i>B.Tech CSE (AI/ML) · AI tools, startups, business &amp; personal development</i>",
+        f"<i>B.Tech CSE (AI/ML) · Indian AI tools &amp; releases, self development, startups</i>",
         "",
     ]
     for i, item in enumerate(items, 1):
