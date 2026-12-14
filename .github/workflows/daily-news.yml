@@ -1,0 +1,48 @@
+name: Daily News Agent
+
+# 2:30 UTC = 8:00 AM IST, every day. Runs on GitHub servers,
+# so it works even when your PC is off.
+on:
+  schedule:
+    - cron: "30 2 * * *"
+  workflow_dispatch: {}   # manual "Run workflow" button for testing
+
+jobs:
+  send-news:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write   # lets the bot commit sent_history.json back
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Fetch, rank and send Top 10 to Telegram
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python news_agent.py
+
+      # Persist what was sent today so tomorrow's briefing does not
+      # repeat the same stories. (Pushes by GITHUB_TOKEN do not
+      # trigger this workflow again.)
+      - name: Save sent-history back to repo
+        if: success()
+        run: |
+          if [ ! -f sent_history.json ]; then echo "No sent_history.json, skipping"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add sent_history.json
+          if git diff --cached --quiet; then
+            echo "No history changes"
+          else
+            git commit -m "Update sent news history [skip ci]"
+            git push
+          fi

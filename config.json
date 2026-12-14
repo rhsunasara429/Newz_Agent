@@ -1,0 +1,71 @@
+{
+  "profile": {
+    "career": "B.Tech CSE (AI/ML), 1st year",
+    "interests": ["AI tools", "AI/ML", "startups", "business tips", "personal development"],
+    "language_region": "English - India + Global",
+    "timezone": "Asia/Kolkata",
+    "send_time_ist": "08:00"
+  },
+  "settings": {
+    "top_n": 10,
+    "max_per_source": 2,
+    "max_age_hours": 72,
+    "min_score": 3
+  },
+  "categories": {
+    "AI/ML Career": {
+      "weight": 4,
+      "keywords": [
+        "b.tech", "btech", "engineering students", "computer science students",
+        "ai/ml", "artificial intelligence", "machine learning", "deep learning",
+        "data science", "internship", "internships", "fresher", "hiring",
+        "jobs for students", "skills for students"
+      ]
+    },
+    "AI Tools": {
+      "weight": 4,
+      "keywords": [
+        "ai tools", "ai tool", "ai launch", "chatgpt", "openai",
+        "google gemini", "gemini", "claude", "anthropic", "llm",
+        "large language model", "generative ai", "gen ai", "ai agent",
+        "ai agents", "copilot", "deepseek", "ai model", "ai startup"
+      ]
+    },
+    "Startups & Business": {
+      "weight": 3,
+      "keywords": [
+        "startup", "startups", "entrepreneur", "entrepreneurs", "funding",
+        "funded", "raised", "venture capital", "business tips", "marketing",
+        "growth strategy", "indian startups", "business strategy"
+      ]
+    },
+    "Personal Development": {
+      "weight": 2,
+      "keywords": [
+        "productivity", "personal development", "self improvement",
+        "self-improvement", "career growth", "mindset", "learning skills",
+        "habits", "study tips", "upskilling"
+      ]
+    }
+  },
+  "avoid_keywords": [
+    "cricket", "football", "bollywood", "celebrity", "movie review",
+    "box office", "weather forecast", "horoscope", "astrology", "crime"
+  ],
+  "feeds": [
+    {"name": "TechCrunch AI", "url": "https://techcrunch.com/category/artificial-intelligence/feed/", "bonus": 2},
+    {"name": "TechCrunch Startups", "url": "https://techcrunch.com/category/startups/feed/", "bonus": 2},
+    {"name": "The Verge AI", "url": "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml", "bonus": 1},
+    {"name": "YourStory", "url": "https://yourstory.com/feed", "bonus": 2},
+    {"name": "Inc42", "url": "https://inc42.com/feed/", "bonus": 2},
+    {"name": "BBC Technology", "url": "https://feeds.bbci.co.uk/news/technology/rss.xml", "bonus": 1},
+    {"name": "MIT Tech Review", "url": "https://www.technologyreview.com/topic/computing/feed/", "bonus": 1},
+    {"name": "Google News - AI India", "url": "https://news.google.com/rss/search?q=artificial+intelligence+India&hl=en-IN&gl=IN&ceid=IN:en", "bonus": 0},
+    {"name": "Google News - AI Tools", "url": "https://news.google.com/rss/search?q=AI+tools&hl=en-IN&gl=IN&ceid=IN:en", "bonus": 0},
+    {"name": "Google News - AI Careers", "url": "https://news.google.com/rss/search?q=AI+machine+learning+internships+jobs+India&hl=en-IN&gl=IN&ceid=IN:en", "bonus": 0},
+    {"name": "Google News - Startups India", "url": "https://news.google.com/rss/search?q=startups+India+funding&hl=en-IN&gl=IN&ceid=IN:en", "bonus": 0},
+    {"name": "Google News - Business Tips", "url": "https://news.google.com/rss/search?q=business+tips+entrepreneurship&hl=en-IN&gl=IN&ceid=IN:en", "bonus": 0},
+    {"name": "Google News - Personal Development", "url": "https://news.google.com/rss/search?q=personal+development+productivity&hl=en-IN&gl=IN&ceid=IN:en", "bonus": 0},
+    {"name": "Google News - Generative AI", "url": "https://news.google.com/rss/search?q=generative+AI+LLM+AI+agents&hl=en-IN&gl=IN&ceid=IN:en", "bonus": 0}
+  ]
+}
