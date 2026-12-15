@@ -427,6 +427,8 @@ def main() -> int:
                         help="Preview only - do not send to Telegram")
     parser.add_argument("--test-telegram", action="store_true",
                         help="Send a short test message to Telegram and exit")
+    parser.add_argument("--force", action="store_true",
+                        help="Send even if today's Top 10 was already sent")
     args = parser.parse_args()
 
     LOG_DIR.mkdir(exist_ok=True)
@@ -455,6 +457,33 @@ def main() -> int:
     config = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
     ist = ZoneInfo(config["profile"]["timezone"])
     now_ist = datetime.now(ist)
+
+    # Already-sent-today guard: the external 8:00 AM pinger and the
+    # GitHub cron fallback can both fire on the same day. Whoever
+    # sends first records today's stories in sent_history.json;
+    # later runs that day exit cleanly instead of sending a second
+    # (different) Top 10. --dry-run previews and --force always bypass.
+    force = args.force or os.environ.get(
+        "NEWS_FORCE_SEND", "").strip().lower() in ("true", "1", "yes")
+    if not args.dry_run and not force:
+        sent_today = 0
+        for entry in load_sent_history():
+            try:
+                sent_at = datetime.fromisoformat(entry.get("sent_at", ""))
+            except ValueError:
+                continue
+            if sent_at.tzinfo is not None:
+                sent_at = sent_at.astimezone(ist)
+            if sent_at.date() == now_ist.date():
+                sent_today += 1
+        if sent_today >= config["settings"]["top_n"]:
+            log.info("Already sent today's Top %d (%d stories on %s); "
+                     "skipping. Use --force to resend.",
+                     config["settings"]["top_n"], sent_today,
+                     now_ist.date())
+            print("Already sent today's news — skipping. "
+                  "Use --force to resend.")
+            return 0
 
     candidates = fetch_candidates(config)
     history = load_sent_history()

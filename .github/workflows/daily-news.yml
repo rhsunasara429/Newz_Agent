@@ -1,11 +1,22 @@
 name: Daily News Agent
 
-# 2:30 UTC = 8:00 AM IST, every day. Runs on GitHub servers,
-# so it works even when your PC is off.
+# Primary trigger is an external pinger (cron-job.org) calling
+# workflow_dispatch at 08:00 IST sharp - see README "Reliable
+# 8:00 AM delivery". GitHub's own cron below (2:30 UTC = 8:00 AM
+# IST) is only a fallback: GitHub can delay/drop scheduled runs,
+# and news_agent.py's already-sent-today guard stops a double
+# send when both fire. Runs on GitHub servers, so it works even
+# when your PC is off.
 on:
   schedule:
     - cron: "30 2 * * *"
-  workflow_dispatch: {}   # manual "Run workflow" button for testing
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Send even if today's Top 10 was already sent"
+        required: false
+        type: boolean
+        default: false
 
 jobs:
   send-news:
@@ -28,6 +39,7 @@ jobs:
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          NEWS_FORCE_SEND: ${{ inputs.force }}
         run: python news_agent.py
 
       # Persist what was sent today so tomorrow's briefing does not

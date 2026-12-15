@@ -13,6 +13,50 @@ so it keeps working **even when your PC is off**.
 > Note: GitHub's scheduled runners can start a few minutes late when
 > busy, so expect the message between ~8:00–8:30 AM IST.
 
+## Reliable 8:00 AM delivery (external pinger) — set this up once
+
+GitHub's own `schedule` trigger is best-effort: under load it can
+run hours late or be **dropped entirely** (this is what happened on
+15 Dec 2026 — no run was ever created). So the real 8:00 AM trigger
+is a free external timer (cron-job.org) calling GitHub's
+`workflow_dispatch` API. The GitHub cron stays as a fallback, and
+`news_agent.py` refuses to send twice in one IST day (tick **force**
+on a manual run, or pass `--force` locally, to override), so both
+triggers firing on the same morning still sends only once.
+
+1. **Create a scoped GitHub token** (never share it, never commit it):
+   GitHub → avatar → **Settings → Developer settings → Personal
+   access tokens → Fine-grained tokens → Generate new token** →
+   Repository access: **Only select repositories → `Newz_Agent`** →
+   Permissions: **Actions: Read and write** (the only permission
+   needed) → set the longest expiry you can and note the renewal
+   date (if it expires, the pinger gets a 401 and news stops).
+2. **Create a free cron-job.org account** and a new cronjob:
+   - **URL:** `https://api.github.com/repos/rhsunasara429/Newz_Agent/actions/workflows/daily-news.yml/dispatches`
+   - **Method:** `POST`
+   - **Headers** (one per line):
+     ```
+     Authorization: Bearer YOUR_TOKEN
+     Accept: application/vnd.github+json
+     Content-Type: application/json
+     ```
+   - **Body:** `{"ref":"main"}`
+   - **Schedule:** daily at **08:00**, timezone **Asia/Kolkata**
+   - Expected response is **204 No Content** (that's success for
+     this API) — set that as the expected status if asked.
+3. **Test it:** press the job's "execute now" — a run should appear
+   in the repo's Actions tab within a minute. If today's news was
+   already sent, the run logs `Already sent today's Top 10 …
+   skipping` and sends nothing twice (proof the guard works); tick
+   **force** on a manual Actions run to test the full send.
+4. **Optional backup ping:** add a second job at **08:15** with the
+   same settings (e.g. UptimeRobot) in case cron-job.org is down.
+   The double-send guard makes a second ping harmless.
+
+Troubleshooting: `401/403` in cron-job.org's history → token
+expired or missing the Actions permission (reissue it);
+`404` → URL or workflow filename doesn't match exactly.
+
 ## 1. Create the Telegram bot (2 minutes)
 
 1. Open Telegram, search **@BotFather**, press Start.
